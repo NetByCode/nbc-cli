@@ -94,6 +94,11 @@ func printError(err error) {
 		fmt.Fprintf(os.Stderr, "  %s %s\n", ui.Hint.Render("→"), ui.Hint.Render("run: lst auth"))
 		return
 	}
+	if errors.Is(err, client.ErrForbidden) {
+		fmt.Fprintf(os.Stderr, "%s %s\n", ui.Error.Render(ui.GlyphFail), "subscription required")
+		fmt.Fprintf(os.Stderr, "  %s %s\n", ui.Hint.Render("→"), ui.Hint.Render("upgrade at https://linkstate.dev/pro/upgrade"))
+		return
+	}
 	msg := strings.TrimSpace(err.Error())
 	fmt.Fprintf(os.Stderr, "%s %s\n", ui.Error.Render(ui.GlyphFail), msg)
 	var he *hintedError

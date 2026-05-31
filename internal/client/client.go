@@ -11,6 +11,7 @@ import (
 )
 
 var ErrUnauthorized = errors.New("unauthorized")
+var ErrForbidden = errors.New("subscription required")
 
 type Client struct {
 	Server string
@@ -37,6 +38,25 @@ func (c *Client) Login(email, password string) (string, error) {
 		return "", err
 	}
 	return r.Token, nil
+}
+
+type MeResponse struct {
+	ID    int    `json:"id"`
+	Email string `json:"email"`
+	Role  string `json:"role"`
+	Tier  string `json:"tier"`
+}
+
+func (c *Client) Me() (*MeResponse, error) {
+	resp, err := c.do("GET", "/api/auth/me", nil, c.Token)
+	if err != nil {
+		return nil, err
+	}
+	var r MeResponse
+	if err := decode(resp, &r); err != nil {
+		return nil, err
+	}
+	return &r, nil
 }
 
 type Task struct {
@@ -203,6 +223,9 @@ func decode(resp *http.Response, v any) error {
 		}
 		if resp.StatusCode == http.StatusUnauthorized {
 			return fmt.Errorf("%s: %w", msg, ErrUnauthorized)
+		}
+		if resp.StatusCode == http.StatusForbidden {
+			return fmt.Errorf("%s: %w", msg, ErrForbidden)
 		}
 		return fmt.Errorf("%s", msg)
 	}
