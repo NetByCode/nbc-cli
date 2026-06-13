@@ -12,6 +12,7 @@ import (
 	"time"
 )
 
+// dockerClient wraps the Docker Engine API for managing lab containers.
 type dockerClient struct{ *http.Client }
 
 func (d *dockerClient) req(method, path string, body io.Reader) (*http.Response, error) {
@@ -56,11 +57,13 @@ func (e apiError) Error() string {
 	return fmt.Sprintf("docker %s (%d): %s", e.path, e.code, e.body)
 }
 
+// containerExists returns true if the named container exists (running or stopped).
 func (d *dockerClient) containerExists(name string) bool {
 	var v any
 	return d.json("GET", "/containers/"+name+"/json", nil, &v) == nil
 }
 
+// containerRunning returns true if the named container is running.
 func (d *dockerClient) containerRunning(name string) bool {
 	var v struct {
 		State struct {
@@ -73,6 +76,7 @@ func (d *dockerClient) containerRunning(name string) bool {
 	return v.State.Running
 }
 
+// containerPID returns the host PID of the container's init process.
 func (d *dockerClient) containerPID(name string) (int, error) {
 	var v struct {
 		State struct{ Pid int `json:"Pid"` } `json:"State"`
@@ -83,6 +87,8 @@ func (d *dockerClient) containerPID(name string) (int, error) {
 	return v.State.Pid, nil
 }
 
+// createContainer creates and starts a container from the FRR image, with
+// optional SSH port mapping and SSH public key injection.
 func (d *dockerClient) createContainer(name, hostname, sshPort, sshPub string) error {
 	if d.containerExists(name) {
 		d.rmContainer(name)
@@ -110,11 +116,13 @@ func (d *dockerClient) createContainer(name, hostname, sshPort, sshPub string) e
 	return d.json("POST", "/containers/"+v.Id+"/start", nil, nil)
 }
 
+// rmContainer stops and forcefully removes the named container.
 func (d *dockerClient) rmContainer(name string) {
 	d.json("POST", "/containers/"+name+"/stop?t=0", nil, nil)
 	d.json("DELETE", "/containers/"+name+"?force=1", nil, nil)
 }
 
+// waitContainer blocks until the container is running or the timeout is reached.
 func (d *dockerClient) waitContainer(name string, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
@@ -126,6 +134,7 @@ func (d *dockerClient) waitContainer(name string, timeout time.Duration) error {
 	return fmt.Errorf("timeout waiting for %q", name)
 }
 
+// exec runs a command inside the container and returns combined output.
 func (d *dockerClient) exec(name string, cmd ...string) (string, error) {
 	var v struct{ Id string }
 	if err := d.json("POST", "/containers/"+name+"/exec",
@@ -151,6 +160,7 @@ func (d *dockerClient) exec(name string, cmd ...string) (string, error) {
 	return out, nil
 }
 
+// execOk runs a command and prints errors to stderr (best-effort).
 func (d *dockerClient) execOk(name string, cmd ...string) {
 	out, err := d.exec(name, cmd...)
 	if err != nil {
@@ -158,6 +168,7 @@ func (d *dockerClient) execOk(name string, cmd ...string) {
 	}
 }
 
+// listLabContainers returns all containers with the lst-lab label.
 func (d *dockerClient) listLabContainers() ([]containerRow, error) {
 	var result []containerRow
 	err := d.json("GET",

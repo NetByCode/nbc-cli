@@ -29,6 +29,7 @@ dropbear -E -p 22 2>/dev/null
 exec /usr/lib/frr/docker-start
 `
 
+// ensureFRRImage pulls the FRR image or builds it locally with SSH support.
 func ensureFRRImage() error {
 	if _, err := exec.Command("docker", "inspect", "--type=image", imageFRR).CombinedOutput(); err == nil {
 		return nil

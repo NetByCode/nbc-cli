@@ -4,8 +4,8 @@ import "strings"
 
 const (
 	imageFRR   = "lab-frr"
-	spineASN   = 65000
-	leafBaseAS = 65101
+	spineASN   = 65000  // both spines share AS 65000
+	leafBaseAS = 65101  // leaf1=65101, leaf2=65102, ...
 )
 
 var Nodes = []string{"spine1", "spine2", "leaf1", "leaf2", "leaf3", "leaf4"}

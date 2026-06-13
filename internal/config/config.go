@@ -7,6 +7,8 @@ import (
 	"runtime"
 )
 
+// Config holds CLI settings (server URL, auth token, workspace path) persisted
+// to ~/.linkstate/config.json.
 type Config struct {
 	Server           string `json:"server"`
 	Token            string `json:"token"`

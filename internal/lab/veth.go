@@ -11,6 +11,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// VethLink creates a veth pair between two containers (internal, linux-only).
 func VethLink(args []string) error {
 	if len(args) != 5 {
 		return fmt.Errorf("usage: veth-link <idx> <ctr1> <ctr2> <if1> <if2>")

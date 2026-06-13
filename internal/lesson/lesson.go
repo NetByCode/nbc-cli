@@ -6,8 +6,10 @@ import (
 	"os"
 )
 
+// MetaFile is the lesson metadata file written to each workspace by lst start.
 const MetaFile = ".linkstate.json"
 
+// Meta tracks workspace state: lesson ID, hint levels, and slugs for navigation.
 type Meta struct {
 	LessonID   int            `json:"lesson_id"`
 	TrackSlug  string         `json:"track_slug,omitempty"`
@@ -16,6 +18,7 @@ type Meta struct {
 	HintLevels map[string]int `json:"hint_levels,omitempty"`
 }
 
+// LoadMeta reads the .linkstate.json file from the current directory.
 func LoadMeta() (Meta, error) {
 	var m Meta
 	data, err := os.ReadFile(MetaFile)
@@ -34,6 +37,7 @@ func LoadMeta() (Meta, error) {
 	return m, nil
 }
 
+// SaveMeta writes the metadata to .linkstate.json in the current directory.
 func SaveMeta(m Meta) error {
 	data, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {

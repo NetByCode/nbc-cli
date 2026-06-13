@@ -11,6 +11,7 @@ import (
 	"github.com/LinkStateDev/linkstate-cli/internal/ui"
 )
 
+// Up provisions the BGP lab: SSH keys, FRR containers, veth pairs, IPs, eBGP config, and waits for convergence.
 func Up() error {
 	d := newDockerClient()
 
@@ -113,6 +114,7 @@ func Up() error {
 	return nil
 }
 
+// Down stops and removes all lab containers.
 func Down() {
 	d := newDockerClient()
 	fmt.Println("── Tearing down")
@@ -124,6 +126,7 @@ func Down() {
 	fmt.Println("Done.")
 }
 
+// Status prints a table of lab devices with their state, loopbacks, SSH ports, ASNs, and peers.
 func Status() {
 	d := newDockerClient()
 	rows, err := d.listLabContainers()
@@ -177,6 +180,7 @@ func printHints() {
 	fmt.Println()
 }
 
+// Connect opens an interactive vtysh session into a lab device.
 func Connect(name string) error {
 	if !newDockerClient().containerRunning(name) {
 		return fmt.Errorf("%s is not running", name)
@@ -189,6 +193,7 @@ func Connect(name string) error {
 	return cmd.Run()
 }
 
+// SSH opens an interactive SSH session into a lab device on its mapped port.
 func SSH(name string) error {
 	d := newDockerClient()
 	if !d.containerRunning(name) {

@@ -13,6 +13,7 @@ import (
 
 var labDir string
 
+// SetLabDir sets the base directory for lab SSH keys.
 func SetLabDir(dir string) {
 	labDir = dir
 }
@@ -27,8 +28,10 @@ func labConfigDir() string {
 
 func sshKeyPath() string  { return filepath.Join(labConfigDir(), "id_rsa") }
 func sshPubPath() string  { return filepath.Join(labConfigDir(), "id_rsa.pub") }
+// SSHKeyPath returns the path to the lab RSA private key.
 func SSHKeyPath() string  { return sshKeyPath() }
 
+// ensureSSHKey generates an RSA key pair if one doesn't exist yet.
 func ensureSSHKey() error {
 	dir := labConfigDir()
 	if err := os.MkdirAll(dir, 0700); err != nil {

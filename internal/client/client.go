@@ -10,34 +10,28 @@ import (
 	"time"
 )
 
+// ErrUnauthorized is returned when the server responds with HTTP 401.
 var ErrUnauthorized = errors.New("unauthorized")
+
+// ErrForbidden is returned when the server responds with HTTP 403.
 var ErrForbidden = errors.New("subscription required")
 
+// Client communicates with the LinkState server API over HTTP.
 type Client struct {
 	Server string
 	Token  string
 	HTTP   *http.Client
 }
 
+// New creates a client pointing at the given server URL with an optional bearer token.
 func New(server, token string) *Client {
-	return &Client{Server: server, Token: token, HTTP: &http.Client{Timeout: 15 * time.Second}}
-}
-
-type LoginResponse struct {
-	Token string `json:"token"`
-}
-
-func (c *Client) Login(email, password string) (string, error) {
-	body := map[string]string{"email": email, "password": password}
-	resp, err := c.do("POST", "/api/auth/login", body, "")
-	if err != nil {
-		return "", fmt.Errorf("login: %w", err)
+	return &Client{
+		Server: server,
+		Token:  token,
+		HTTP: &http.Client{
+			Timeout: 15 * time.Second,
+		},
 	}
-	var r LoginResponse
-	if err := decode(resp, &r); err != nil {
-		return "", err
-	}
-	return r.Token, nil
 }
 
 type MeResponse struct {
@@ -47,6 +41,7 @@ type MeResponse struct {
 	Tier  string `json:"tier"`
 }
 
+// Me returns the authenticated user's ID, email, role, and tier.
 func (c *Client) Me() (*MeResponse, error) {
 	resp, err := c.do("GET", "/api/auth/me", nil, c.Token)
 	if err != nil {
@@ -80,6 +75,7 @@ type lessonResponse struct {
 	Tasks  []Task `json:"tasks"`
 }
 
+// GetLesson fetches a lesson and its tasks by lesson ID.
 func (c *Client) GetLesson(id int) (*lessonResponse, error) {
 	resp, err := c.do("GET", fmt.Sprintf("/api/lessons/%d", id), nil, c.Token)
 	if err != nil {
@@ -92,6 +88,7 @@ func (c *Client) GetLesson(id int) (*lessonResponse, error) {
 	return &lr, nil
 }
 
+// GetLessonBySlug fetches a lesson by its URL slug.
 func (c *Client) GetLessonBySlug(slug string) (*Lesson, error) {
 	resp, err := c.do("GET", "/api/s/"+slug, nil, c.Token)
 	if err != nil {
@@ -110,6 +107,7 @@ type HintResponse struct {
 	Hint  string `json:"hint"`
 }
 
+// GetHint retrieves a hint at the given level for a task.
 func (c *Client) GetHint(taskID int, level int) (*HintResponse, error) {
 	resp, err := c.do("GET", fmt.Sprintf("/api/tasks/%d/hints/%d", taskID, level), nil, c.Token)
 	if err != nil {
@@ -131,6 +129,7 @@ type SubmitResponse struct {
 	NextLessonSlug  *string `json:"next_lesson_slug,omitempty"`
 }
 
+// Submit sends a pass/fail result and returns the next task/lesson info.
 func (c *Client) Submit(taskID int, status string) (*SubmitResponse, error) {
 	body := map[string]string{"status": status}
 	resp, err := c.do("POST", fmt.Sprintf("/api/tasks/%d/submit", taskID), body, c.Token)
@@ -150,6 +149,7 @@ type StartResponse struct {
 	ModuleCompleted bool   `json:"module_completed"`
 }
 
+// GetStartLesson fetches the first unsolved task+lesson in the given module.
 func (c *Client) GetStartLesson(trackSlug, moduleSlug string) (*StartResponse, error) {
 	resp, err := c.do("GET", fmt.Sprintf("/api/start/%s/%s", trackSlug, moduleSlug), nil, c.Token)
 	if err != nil {
@@ -163,18 +163,19 @@ func (c *Client) GetStartLesson(trackSlug, moduleSlug string) (*StartResponse, e
 }
 
 type ProgressItem struct {
-	TaskID       int     `json:"task_id"`
-	TaskSlug     string  `json:"task_slug"`
-	TaskTitle    string  `json:"task_title"`
-	LessonID     int     `json:"lesson_id"`
-	LessonSlug   string  `json:"lesson_slug"`
-	LessonTitle  string  `json:"lesson_title"`
-	TrackSlug    string  `json:"track_slug"`
-	TrackTitle   string  `json:"track_title"`
-	Status       string  `json:"status"`
-	CompletedAt  *string `json:"completed_at,omitempty"`
+	TaskID      int     `json:"task_id"`
+	TaskSlug    string  `json:"task_slug"`
+	TaskTitle   string  `json:"task_title"`
+	LessonID    int     `json:"lesson_id"`
+	LessonSlug  string  `json:"lesson_slug"`
+	LessonTitle string  `json:"lesson_title"`
+	TrackSlug   string  `json:"track_slug"`
+	TrackTitle  string  `json:"track_title"`
+	Status      string  `json:"status"`
+	CompletedAt *string `json:"completed_at,omitempty"`
 }
 
+// GetProgress returns the user's full task completion history.
 func (c *Client) GetProgress() ([]ProgressItem, error) {
 	resp, err := c.do("GET", "/api/progress", nil, c.Token)
 	if err != nil {

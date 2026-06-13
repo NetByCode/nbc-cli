@@ -17,13 +17,6 @@ func labPreRun() error {
 	if cfg == nil || cfg.Token == "" {
 		return errorWithHint("not logged in", "run: lst auth")
 	}
-	me, err := cliClient.Me()
-	if err != nil {
-		return err
-	}
-	if me.Tier == "free" || me.Tier == "" {
-		return errorWithHint("subscription required", "upgrade at https://linkstate.dev/pro/upgrade")
-	}
 	return nil
 }
 
