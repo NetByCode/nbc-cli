@@ -366,10 +366,10 @@ func saveLastLesson() {
 	if err != nil || meta.Slug == "" {
 		return
 	}
-	if cfg.LastLessonSlug == meta.Slug && cfg.LastTrackSlug == meta.TrackSlug {
+	if cfg.LastLessonSlug == meta.Slug && cfg.LastCourseSlug == meta.CourseSlug {
 		return
 	}
-	cfg.LastTrackSlug = meta.TrackSlug
+	cfg.LastCourseSlug = meta.CourseSlug
 	cfg.LastLessonSlug = meta.Slug
 	cfg.LastLessonTitle = meta.Title
 	_ = config.Save(cfg)

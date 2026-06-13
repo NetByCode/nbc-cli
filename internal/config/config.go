@@ -14,7 +14,7 @@ type Config struct {
 	Token            string `json:"token"`
 	Email            string `json:"email"`
 	Path             string `json:"path"`
-	LastTrackSlug    string `json:"last_track_slug,omitempty"`
+	LastCourseSlug    string `json:"last_course_slug,omitempty"`
 	LastLessonSlug   string `json:"last_lesson_slug,omitempty"`
 	LastLessonTitle  string `json:"last_lesson_title,omitempty"`
 }

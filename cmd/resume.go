@@ -20,7 +20,7 @@ var resumeCmd = &cobra.Command{
 			)
 		}
 
-		dir := filepath.Join(cfg.Path, cfg.LastTrackSlug, cfg.LastLessonSlug)
+		dir := filepath.Join(cfg.Path, cfg.LastCourseSlug, cfg.LastLessonSlug)
 		if _, err := os.Stat(dir); os.IsNotExist(err) {
 			return errorWithHint(
 				fmt.Sprintf("lesson directory not found: %s", dir),

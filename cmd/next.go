@@ -58,9 +58,9 @@ func nextLessonAfter(items []client.ProgressItem, currentSlug string) (string, e
 			"run: lst progress",
 		)
 	}
-	trackSlug := items[idx].TrackSlug
+	courseSlug := items[idx].CourseSlug
 	for i := idx + 1; i < len(items); i++ {
-		if items[i].TrackSlug == trackSlug && items[i].LessonSlug != currentSlug {
+		if items[i].CourseSlug == courseSlug && items[i].LessonSlug != currentSlug {
 			return items[i].LessonSlug, nil
 		}
 	}

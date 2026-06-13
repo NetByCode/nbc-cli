@@ -12,7 +12,7 @@ const MetaFile = ".linkstate.json"
 // Meta tracks workspace state: lesson ID, hint levels, and slugs for navigation.
 type Meta struct {
 	LessonID   int            `json:"lesson_id"`
-	TrackSlug  string         `json:"track_slug,omitempty"`
+	CourseSlug  string         `json:"course_slug,omitempty"`
 	Slug       string         `json:"slug"`
 	Title      string         `json:"title"`
 	HintLevels map[string]int `json:"hint_levels,omitempty"`

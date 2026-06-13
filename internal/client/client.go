@@ -64,7 +64,7 @@ type Task struct {
 
 type Lesson struct {
 	ID        int    `json:"id"`
-	TrackSlug string `json:"track_slug"`
+	CourseSlug string `json:"course_slug"`
 	Slug      string `json:"slug"`
 	Title     string `json:"title"`
 	Template  string `json:"template"`
@@ -150,8 +150,8 @@ type StartResponse struct {
 }
 
 // GetStartLesson fetches the first unsolved task+lesson in the given module.
-func (c *Client) GetStartLesson(trackSlug, moduleSlug string) (*StartResponse, error) {
-	resp, err := c.do("GET", fmt.Sprintf("/api/start/%s/%s", trackSlug, moduleSlug), nil, c.Token)
+func (c *Client) GetStartLesson(courseSlug, moduleSlug string) (*StartResponse, error) {
+	resp, err := c.do("GET", fmt.Sprintf("/api/start/%s/%s", courseSlug, moduleSlug), nil, c.Token)
 	if err != nil {
 		return nil, err
 	}
@@ -169,8 +169,8 @@ type ProgressItem struct {
 	LessonID    int     `json:"lesson_id"`
 	LessonSlug  string  `json:"lesson_slug"`
 	LessonTitle string  `json:"lesson_title"`
-	TrackSlug   string  `json:"track_slug"`
-	TrackTitle  string  `json:"track_title"`
+	CourseSlug   string  `json:"course_slug"`
+	CourseTitle  string  `json:"course_title"`
 	Status      string  `json:"status"`
 	CompletedAt *string `json:"completed_at,omitempty"`
 }

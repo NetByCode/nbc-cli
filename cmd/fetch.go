@@ -51,7 +51,7 @@ func fetchAndPrepareLesson(slug string, force bool) (string, error) {
 		)
 	}
 
-	dir := filepath.Join(cfg.Path, l.TrackSlug, slug)
+	dir := filepath.Join(cfg.Path, l.CourseSlug, slug)
 	if !force {
 		if entries, err := os.ReadDir(dir); err == nil && len(entries) > 0 {
 			return "", errorWithHint(
@@ -77,7 +77,7 @@ func fetchAndPrepareLesson(slug string, force bool) (string, error) {
 		os.WriteFile(filepath.Join(dir, "go.mod"), []byte(modContent), 0644)
 	}
 
-	metaMap := map[string]any{"lesson_id": l.ID, "course_slug": l.TrackSlug, "slug": slug, "title": l.Title}
+	metaMap := map[string]any{"lesson_id": l.ID, "course_slug": l.CourseSlug, "slug": slug, "title": l.Title}
 	meta, _ := json.MarshalIndent(metaMap, "", "  ")
 	if err := os.WriteFile(filepath.Join(dir, ".linkstate.json"), meta, 0644); err != nil {
 		return "", fmt.Errorf("write .linkstate.json: %w", err)

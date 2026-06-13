@@ -53,12 +53,12 @@ func startModule(arg string) (string, error) {
 			"use <course-slug>/<module-slug>, e.g. lst start netops-framework/state-tester",
 		)
 	}
-	trackSlug, moduleSlug := parts[0], parts[1]
+	courseSlug, moduleSlug := parts[0], parts[1]
 
 	var resp *client.StartResponse
 	err := withSpinner("Looking up module…", func() error {
 		var err error
-		resp, err = cliClient.GetStartLesson(trackSlug, moduleSlug)
+		resp, err = cliClient.GetStartLesson(courseSlug, moduleSlug)
 		return err
 	})
 	if err != nil {
